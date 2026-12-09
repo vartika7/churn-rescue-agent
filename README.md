@@ -389,8 +389,8 @@ construction. It computes its own offset and is a no-op when already aligned.
 
 Run it a few days before any demo rather than months ahead: renewals sit within
 30 days of the data end, so the picture is good for roughly a fortnight after a
-shift and degrades after that. Freshly shifted to 2026-10-31, the active book
-reads 0 overdue, 9 amber and 31 later. When a large share of it looks urgent,
+shift and degrades after that. Shifted to end 2026-12-31, the active book
+reads 0 overdue, 0 amber and 40 later. When a large share of it looks urgent,
 that is the drift rather than a bug.
 
 **A passed renewal is not churn.** The active/Lost split reads
@@ -480,7 +480,7 @@ Using the wrong one fails silently rather than loudly, which is why they are
 separate functions with loud comments rather than one flag.
 
 **Usage windows are "on record", never wall-clock.** Usage data does not end at
-one date: retained accounts run to 2026-10-31 and churned accounts stop at their
+one date: retained accounts run to 2026-12-31 and churned accounts stop at their
 `outcome_date`. So the sparkline and the zero-activity check take each
 customer's last N days _on record_. Anchoring them to real time would return an
 empty window for an account that left in May — an empty evidence panel rather
@@ -489,7 +489,7 @@ the end of the table.
 
 The UI names the window it used ("30 days on record to May 14, 2026") so no one
 reads it as "the last 30 days from now". You can see the two anchors diverge on
-any active account's page: the usage window ends 2026-10-31 while the renewal
+any active account's page: the usage window ends 2026-12-31 while the renewal
 countdown is measured from real today.
 
 **`subscriptions` rows are billing charges, not renewals.** They are monthly-ish
@@ -648,17 +648,17 @@ the renewal had never rolled forward, so the dashboard counted down to a date
 the billing record had already passed. `seed.sql` now asserts that case cannot
 recur.
 
-The side effect is that every active renewal landed in one November band,
-because billing is roughly monthly and usage data ends 2026-10-31. Countdowns
+The side effect is that every active renewal landed in one January band,
+because billing is roughly monthly and usage data ends 2026-12-31. Countdowns
 read the real clock, so the buckets move:
 
-Measured on 2026-10-21, with the data shifted to end 2026-10-31 and every
-active renewal falling between 2026-11-01 and 2026-11-30:
+Measured on 2026-12-09, with the data shifted to end 2026-12-31 and every
+active renewal falling between 2027-01-01 and 2027-01-30:
 
 | as of      | overdue | amber ≤14d | 15-45d | 46d+ |
 | ---------- | ------- | ---------- | ------ | ---- |
-| 2026-10-21 | 0       | 9          | 31     | 0    |
-| +30d       | 24      | 16         | 0      | 0    |
+| 2026-12-09 | 0       | 0          | 28     | 12   |
+| +30d       | 13      | 15         | 12     | 0    |
 | +60d       | 40      | 0          | 0      | 0    |
 | +90d       | 40      | 0          | 0      | 0    |
 
